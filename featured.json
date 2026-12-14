@@ -2,6 +2,14 @@
   "_about": "Extra items for the Featured grid on / and /links. They are merged with the LEAPPs blog posts by date and the newest four are shown, so an item rotates out as newer posts arrive. Date each item by when it was published (YYYY-MM-DD). Fields: title, date, url (https), excerpt, emoji, kind (a short label such as Video).",
   "items": [
     {
+      "title": "Provenance and Due Diligence: Automated Data Source Analysis",
+      "date": "2026-11-29",
+      "url": "https://www.youtube.com/playlist?list=PLYbikmm-yV9A",
+      "excerpt": "A video series on working out what the data in an app means, and showing where that meaning came from, with free tools. Episode 1 uses the APK to explain column and protobuf types.",
+      "emoji": "▶️",
+      "kind": "Playlist"
+    },
+    {
       "title": "LEAPPs: AI-assisted verification & validation at scale",
       "date": "2026-11-28",
       "url": "https://www.youtube.com/playlist?list=PLARMml0M2d7E",
