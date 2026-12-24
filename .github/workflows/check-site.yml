@@ -1,0 +1,56 @@
+name: Check site
+
+# On a pull request: the site's own files must be right, and the links are reported only.
+# Every Monday: the links, videos and podcast feed are checked, and one issue lists what
+# stopped working. The issue is never closed automatically.
+on:
+  pull_request:
+  schedule:
+    - cron: '17 12 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 .github/scripts/check_site.py files
+
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check links, videos and the podcast feed
+        id: check
+        run: |
+          python3 .github/scripts/check_site.py links report.md >> "$GITHUB_OUTPUT"
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          cat report.md
+
+      - name: Open or update the issue
+        if: github.event_name != 'pull_request' && steps.check.outputs.dead != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: Links that stopped working
+        run: |
+          number=$(gh issue list --state open --author 'app/github-actions' --limit 100 \
+            --json number,title --jq 'map(select(.title == env.TITLE))[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue edit "$number" --body-file report.md
+          else
+            gh issue create --title "$TITLE" --body-file report.md
+          fi
