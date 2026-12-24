@@ -316,6 +316,7 @@ details[open] summary::after { content: "−" }
 #search-status:not(:empty) { margin-bottom: 1rem; color: var(--text) }
 .tile-grid, .mbody { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem }
 #talks-gallery + .tile-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.show-all { display: none }
 .tile, .mcard { position: relative; overflow: hidden; display: flex; flex-direction: column }
 .tile-iw, .tile-lbl, .mcard-img, .mcard-lbl { display: block; width: 100% }
 .tile-iw, .mcard-img { aspect-ratio: 1; background: white; overflow: hidden }
@@ -488,6 +489,8 @@ dialog::backdrop { background: #04111fce }
   .bio { gap: 1.5rem }
   .tile-grid, #talks-gallery + .tile-grid, .mbody { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem }
   .tile-lbl, .mcard-lbl { font-size: .875rem; padding: .8rem }
+  .tile-grid.short:not(.searching) .tile:nth-child(n + 7) { display: none }
+  .short:not(.searching) + .show-all { display: flex; width: 100%; margin-top: 1rem; border-color: var(--line); background: var(--surface); color: var(--teal); font-weight: 600 }
   .mbody { padding: .8rem }
   .hub-profile { padding-block: 2rem }
   .hub-profile img { width: 6rem; height: 6rem }

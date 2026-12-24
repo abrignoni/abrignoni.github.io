@@ -360,7 +360,7 @@
         <input id="papers-search" type="search" placeholder="Filter papers" aria-label="Filter research and papers" aria-controls="papers-grid">
       </label>
       <p id="search-status" role="status"></p>
-      <div class="tile-grid" id="papers-grid">
+      <div class="tile-grid" id="papers-grid" data-more="papers">
         <a href="https://dfir.pubpub.org/pub/6amsr72k/release/1" target="_blank" rel="noopener" class="tile">
           <div class="tile-iw"><img src="imgs/gpcsncz8x87weecl3jad.png" alt="" loading="lazy"></div>
           <div class="tile-lbl">Peer Reviewed · User Notifications in iOS</div>
@@ -434,7 +434,7 @@
 
     <section aria-labelledby="featured-videos">
       <h2 id="featured-videos">Featured videos</h2>
-      <div class="tile-grid">
+      <div class="tile-grid" id="videos-grid" data-more="videos">
         <a href="https://www.youtube.com/playlist?list=PLYbikmm-yV9A" target="_blank" rel="noopener" class="tile">
           <div class="tile-iw"><img src="imgs/provenance-due-diligence-playlist-2026.jpeg" alt="" loading="lazy"></div>
           <div class="tile-lbl">Provenance and Due Diligence: Automated Data Source Analysis · Playlist</div>
@@ -880,6 +880,25 @@
     })
     .catch(function(){});
 
+  // ── Show all: on phones a long grid starts with its first six tiles ──
+  document.querySelectorAll('[data-more]').forEach(function(grid){
+    var tiles = grid.querySelectorAll('.tile');
+    if(tiles.length <= 6) return;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'button show-all';
+    btn.textContent = 'Show all ' + tiles.length + ' ' + grid.dataset.more;
+    btn.setAttribute('aria-controls', grid.id);
+    btn.addEventListener('click', function(){
+      grid.classList.remove('short');
+      btn.remove();
+      tiles[6].focus({preventScroll: true});
+      track('show_all', {section: grid.dataset.more});
+    });
+    grid.classList.add('short');
+    grid.after(btn);
+  });
+
   // ── Research tile search/filter ────────────────────────────────────
   var searchInput = document.getElementById('papers-search');
   var papersGrid  = document.getElementById('papers-grid');
@@ -887,6 +906,7 @@
     searchInput.addEventListener('input', function(){
       var q = searchInput.value.toLowerCase().trim();
       var matches = 0;
+      papersGrid.classList.toggle('searching', !!q);
       papersGrid.querySelectorAll('.tile').forEach(function(tile){
         var lbl = (tile.querySelector('.tile-lbl') || {}).textContent || '';
         tile.hidden = !lbl.toLowerCase().includes(q);
