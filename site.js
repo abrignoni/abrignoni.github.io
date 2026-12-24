@@ -7,7 +7,8 @@ themeButton.addEventListener('click', () => {
   try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
 });
 
-// Both pages show the newest four entries. Either source can fail independently.
+// Both pages show four entries, newest first. When blog posts fill all four, the last
+// spot goes to the newest featured.json item. Either source can fail independently.
 (async function showFeatured() {
   const list = document.getElementById('featured-list');
   const sources = [
@@ -21,7 +22,7 @@ themeButton.addEventListener('click', () => {
     } catch { /* Keep the static fallback if both feeds are unavailable. */ }
   }));
   const posts = blog?.posts ?? blog;
-  const items = (Array.isArray(posts) ? posts : [])
+  const sorted = (Array.isArray(posts) ? posts : [])
     .filter(post => post?.slug)
     .map(post => ({
       ...post,
@@ -32,8 +33,10 @@ themeButton.addEventListener('click', () => {
     .concat(Array.isArray(extras?.items) ? extras.items : [])
     .filter(item => typeof item?.title === 'string' && /^https:\/\//.test(item.url)
       && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 4);
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const items = sorted.slice(0, 4);
+  const isExtra = item => !item.slug;
+  if (items.length === 4 && !items.some(isExtra)) items[3] = sorted.find(isExtra) || items[3];
   if (!items.length) return;
 
   function append(parent, className, text) {
